@@ -449,7 +449,7 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_rib_af_two.xml)
                 <li>If the peer matches a peergroup, it SHOULD be configured using the peer-group configuration.</li>
                 <li>If the peer is of any BGP type listed in the peer list, it SHOULD be configured using this instance.</li>
                 <li>If there is a peer instance identified with the `all-peers`, it SHOULD be configured using this instance.</li>
-                <li>Finally, if no instance covers the peer, route monitoring messages from this peer SHOULD NOT be transmitted to the monitoring station.</li>
+                <li>Finally, if no instance covers the peer, route monitoring messages from this peer MUST NOT be transmitted to the monitoring station.</li>
               </ul>
             </t>
             <t>A configured individual peer, peer group, peer type, or peer selector is enabled by default. Operators can disable Route Monitoring messages for that peer or peer selection by setting its "enabled" leaf to false.</t>
