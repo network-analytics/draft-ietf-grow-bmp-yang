@@ -484,13 +484,14 @@ module ietf-bmp {
         }
         container peers-configurations {
           description
-            "Each peer under this BGP instance can be configured by
-             at most one of the following containers.
+            "More than one of the following containers can match a
+             peer under this BGP instance.
              If the peer is not covered by any,
              then no BMP route monitoring message
              should include information from/to that peer.
-             If the peer is covered by more than one, then the
-             priority is:
+             If the peer is covered by more than one, the
+             implementation MUST use the configuration from the
+             highest-priority matching container, in this order:
              1. peer
              2. peer-groups
              3. peer-types
@@ -701,23 +702,20 @@ module ietf-bmp {
          For instance, all-ni to configure all network
          instances (serving as a default).
 
-         Network-instance can be at most configured by one of the
-         containers. If the network instance is not covered by any,
+         More than one of these containers can select the same
+         network instance. If the network instance is not covered by any,
          then no BMP route monitoring message should include that
          network instance. If more than one container matches
-         the network instance, the priority for selecting the
-         container to use for configuration is:
+         the network instance, the implementation MUST use the
+         configuration from the highest-priority matching container,
+         in this order:
 
          1. For any named network instance, the configuration
             under the network-instances/network-instance list
             entry with its name as the id.
          2. If a network-instance-selector list entry with id
-            global-ni exists in network-instance-selectors, it
-            SHOULD  be used for the global network instance.
-            However, if the global-ni
-            has an explicit name, and it is configured, then
-            from the previous rule, the explicit network
-            instance name configuration SHOULD be used.
+            global-ni exists in network-instance-selectors, it MUST be
+            used for the global network instance, unless rule 1 applies.
          3. The configuration under the network-instance-selector
             list entry with id non-global-ni in
             network-instance-selectors, if it exists and the network

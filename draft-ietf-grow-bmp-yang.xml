@@ -356,14 +356,14 @@ INSERT_TEXT_FROM_FILE(trees/tree-route-monitoring.txt)
             <t>The ietf-bmp module currently defines three bmp-ni-types identities: "all-ni" which selects all network instances, "non-global-ni" which selects all network instances except the global one, and "global-ni", which configures the global network instance when the device does not offer an explicit name for it. The former can be used as a "default" configuration for simple cases.</t>
             <t>Network-instances are configured under the container "bmp-data/route-monitoring/network-instance-configuration/network-instances/network-instance".</t>
             <t>An empty configuration disables route monitoring messages for the selected network-instances. Operators can also use the "enabled" leaf to disable explicitly the routing messages for the network instance. </t>
-            <t>The route-monitoring data for a network instance can be configured by at most one element under the network-instance-configuration container.  There SHOULD  be clear rules for which element to apply to a network instance in case multiple elements can select it. The next part of the section provides rules and examples.</t>
+            <t>More than one element under the network-instance-configuration container can select the same network instance, but only the configuration from the highest-priority matching element applies. The next part of the section provides the precedence rules and examples.</t>
             <t>The rules for selecting which element configures a network instance are presented next. Each point is evaluated only if the previous points do not hold.</t>
             <t>
               <ul spacing="compact">
-                <li>If the name of the network instance is referenced in "network-instance-configuration/network-instances/network-instance", the network instance SHOULD be configured using this element.</li>
-                <li>If the selector 'global-ni' under the "network-instance-configuration/network-instance-selectors" exist, the global network instance SHOULD be configured using this element. Note that if a vendor has a name for the global network instance, the previous step (i.e, network instance name) will take priority over using the global-ni selector.</li>
-                <li>If the selector 'non-global-ni' under the "network-instance-configuration/network-instance-selectors" exist, any non-global network instance should be configured using its content.</li>
-                <li>Any Network Instance not referenced by any rule above SHOULD be configured using the all-ni if one exists. If it does not exist, then the network instance is not configured (and therefore no route monitoring messages from the network instance are sent to the monitoring station).</li>
+                <li>If the name of the network instance is referenced in "network-instance-configuration/network-instances/network-instance", the network instance MUST be configured using this element.</li>
+                <li>If the selector 'global-ni' under the "network-instance-configuration/network-instance-selectors" exists, the global network instance MUST be configured using this selector, unless the previous rule applies.</li>
+                <li>If the selector 'non-global-ni' under the "network-instance-configuration/network-instance-selectors" exists, any non-global network instance MUST be configured using its content.</li>
+                <li>Any network instance not referenced by any rule above MUST be configured using the all-ni selector if one exists. If it does not exist, then the network instance is not configured (and therefore no route monitoring messages from the network instance are sent to the monitoring station).</li>
               </ul>
             </t>
             <t>Any extension of the bmp-ni-types SHOULD provide explanations of how to deal with case in which multiple elements select the same network instance. </t>
@@ -442,13 +442,13 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_rib_af_two.xml)
                 <li>One or more peers defined by a `bmp-peer-selectors` identity. The ietf-bmp module currently provides the `all-peers` identity, which selects all peers. For simple cases, this is the value that would normally be considered.</li>
               </ul>
             </t>
-            <t>Peers MUST be selected (configured) by at most a single instance of the peers list. For the included keys in the "ietf-bmp" model, the process to select which instance to use is as follows:</t>
+            <t>More than one peer configuration can match a peer, but the implementation MUST use only the configuration from the highest-priority matching entry. For the peer keys included in the "ietf-bmp" model, the selection order is as follows; each item is considered only if the previous items do not apply:</t>
             <t>
               <ul spacing="compact">
-                <li>If there is a peer address matching the peer, it SHOULD be configured using that instance.</li>
-                <li>If the peer matches a peergroup, it SHOULD be configured using the peer-group configuration.</li>
-                <li>If the peer is of any BGP type listed in the peer list, it SHOULD be configured using this instance.</li>
-                <li>If there is a peer instance identified with the `all-peers`, it SHOULD be configured using this instance.</li>
+                <li>If there is a peer address matching the peer, it MUST be configured using that instance.</li>
+                <li>If the peer matches a peergroup, it MUST be configured using the peer-group configuration.</li>
+                <li>If the peer is of any BGP type listed in the peer list, it MUST be configured using this instance.</li>
+                <li>If there is a peer instance identified with the `all-peers`, it MUST be configured using this instance.</li>
                 <li>Finally, if no instance covers the peer, route monitoring messages from this peer MUST NOT be transmitted to the monitoring station.</li>
               </ul>
             </t>
