@@ -493,7 +493,7 @@ module ietf-bmp {
              priority is:
              1. peer
              2. peer-groups
-             3. peer-type
+             3. peer-types
              4. peer-selectors
 
              New child containers or new bmp-peer-selectors
@@ -709,23 +709,25 @@ module ietf-bmp {
          container to use for configuration is:
 
          1. For any named network instance, the configuration
-            under the element listed with its name under the
-            network-instance container.
-         2. If the global-ni network-instance type exists,
-            it SHOULD  be used for the global-ni.
+            under the network-instances/network-instance list
+            entry with its name as the id.
+         2. If a network-instance-selector list entry with id
+            global-ni exists in network-instance-selectors, it
+            SHOULD  be used for the global network instance.
             However, if the global-ni
             has an explicit name, and it is configured, then
             from the previous rule, the explicit network
             instance name configuration SHOULD be used.
-         3. The configuration under network-instance-groups of type
-            non-global-ni if existing and not the global
-            network instance.
-         4. the configuration under network-instance-groups under the
-            element all-ni.
+         3. The configuration under the network-instance-selector
+            list entry with id non-global-ni in
+            network-instance-selectors, if it exists and the network
+            instance is not the global network instance.
+         4. The configuration under the network-instance-selector
+            list entry with id all-ni in network-instance-selectors.
 
          If the implementation has a name for the global network
-         instance (e.g. 'main') it can be configure directly under
-         the network-instances container.
+         instance (e.g. 'main') it can be configure under the
+         network-instances/network-instance list entry.
 
          New identities under bmp-ni-types or augmentations of this
          container in the future SHOULD provide a clear way of
