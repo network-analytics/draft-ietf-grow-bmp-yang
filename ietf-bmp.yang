@@ -846,9 +846,12 @@ module ietf-bmp {
                monitoring station. Multiple values of each type MAY
                be configured and their configured order MUST be
                preserved. Assignment of Admin Labels to
-               individual BGP peers is
-               implementation-specific, as described in RFC 8671,
-               and is not modeled by this module.
+               individual BGP peers,
+               , including how they are combined with the Admin Labels
+               configured for this monitoring station,
+               is implementation-specific, as described in RFC 8671,
+               and is not
+               modeled by this module.
 
                Type 3 VRF/Table Name is not configured by this
                container. It is populated by the implementation
@@ -978,17 +981,18 @@ module ietf-bmp {
               "Generic statistics for a RIB with peers.";
             container address-families {
               description
-                "List of address families to list stats.";
+                "Address-family statistics for this Adj-RIB.";
               list address-family {
                 key "id";
                 description
-                  "Address family to enable for local-rib";
+                  "Statistics for this address family in this
+                   Adj-RIB.";
                 leaf id {
                   type identityref {
                     base afi-safi-type;
                   }
                   description
-                    "Address family ID for local-rib.";
+                    "Address family identifier.";
                 }
                 uses bmp-af-stats-grouping;
                 uses bmp-af-stats-with-peers-grouping;
@@ -1132,17 +1136,18 @@ module ietf-bmp {
                     uses bmp-rib-stats-grouping;
                     container address-families {
                       description
-                        "List of address families to for stats.";
+                        "Address-family statistics for local-rib.";
                       list address-family {
                         key "id";
                         description
-                          "Address family to enable for local-rib";
+                          "Statistics for this address family in
+                           local-rib.";
                         leaf id {
                           type identityref {
                             base afi-safi-type;
                           }
                           description
-                            "Address family ID for local-rib";
+                            "Address family identifier.";
                         }
                         uses bmp-af-stats-grouping;
                       }
