@@ -299,6 +299,7 @@ module ietf-bmp {
             reference
               "RFC7854 Section 3.2";
             choice backoff-options {
+              default "simple-exponential";
               description
                 "Options for backoff strategies";
               reference
@@ -307,20 +308,25 @@ module ietf-bmp {
                 description
                   "Simple exponential backoff with limits.";
                 container simple-exponential {
+                  must 'initial-backoff <= maximum-backoff';
                   description
                     "Simple exponential backoff with limits.
                      Starts with the initial backoff and doubles
                      the backoff after every retry until reaching the
                      maximum backoff.";
                   leaf initial-backoff {
-                    type uint32;
+                    type uint32 {
+                      range "1..max";
+                    }
                     units "seconds";
                     default "30";
                     description
                       "Initial backoff time";
                   }
                   leaf maximum-backoff {
-                    type uint32;
+                    type uint32 {
+                      range "1..max";
+                    }
                     units "seconds";
                     default "720";
                     description
