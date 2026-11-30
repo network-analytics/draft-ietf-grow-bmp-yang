@@ -847,7 +847,7 @@ module ietf-bmp {
                be configured and their configured order MUST be
                preserved. Assignment of Admin Labels to
                individual BGP peers,
-               , including how they are combined with the Admin Labels
+               including how they are combined with the Admin Labels
                configured for this monitoring station,
                is implementation-specific, as described in RFC 8671,
                and is not
