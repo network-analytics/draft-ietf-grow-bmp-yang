@@ -427,8 +427,8 @@ module ietf-bmp {
         description
           "Filter routes using a routing policy from the
            rt-pol module.
-           The policy should only contain accept/reject actions
-           and match prefix sets.";
+           Policies used for BMP filtering MUST contain only
+           accept or reject actions.";
         leaf-list export-policy {
           type leafref {
             path "/rt-pol:routing-policy/"
