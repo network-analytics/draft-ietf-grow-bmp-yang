@@ -515,7 +515,8 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_full_example_four.xml)
       </section>
       <!-- End of BMP data-->
       <section title="Session stats" anchor="session_stats_section">
-        <t>The non-configurable container "session-stats" includes various metrics for the session with the monitoring station. In "network-instances-stats", an implementation-specific explicit name is used for the global network instance when available; otherwise, "global" is used.
+          <t>The non-configurable container "session-stats" includes various metrics for the session with the monitoring station. 
+          In "network-instances-stats", names exposed by network instances are used. For the global network instance, or any other network instance without an exposed name, the implementation MUST define and document a stable name that does not conflict with other network instance names.
             <xref target="tree_session_stats"/> shows the structure of the session-stats container.</t>
         <figure anchor="tree_session_stats">
           <name>Structure of the session-stats container</name>

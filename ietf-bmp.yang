@@ -1078,25 +1078,13 @@ module ietf-bmp {
               description
                 "Network instance stats list";
               leaf network-instance-name {
-                type union {
-                  type leafref {
-                    path "/ni:network-instances/ni:network-instance/"
-                       + "ni:name";
-                  }
-                  type enumeration {
-                    enum global {
-                      description
-                        "Global network instance when the
-                         implementation does not expose an explicit
-                         name.";
-                    }
-                  }
-                }
+                type string;
                 description
-                  "Name of the network instance. If the
-                   implementation does not expose a name for the
-                   global network instance, the value 'global' is
-                   used.";
+                  "Name of the network instance. If the network
+                   instance has a name that name MUST be used.
+                   Otherwise, the implementation MUST define and
+                   document a stable name that does not conflict
+                   with any other network instance name.";
               }
               container route-monitoring-stats {
                 description

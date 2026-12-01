@@ -14,7 +14,7 @@ module: ietf-bmp
               +--ro total-termination-messages?        yang:counter64
               +--ro network-instances-stats
                  +--ro network-instance* [network-instance-name]
-                    +--ro network-instance-name     union
+                    +--ro network-instance-name     string
                     +--ro route-monitoring-stats
                     |  +--ro enabled?                                  boolean
                     |  +--ro total-route-monitoring-messages-per-ni?   yang:counter64
