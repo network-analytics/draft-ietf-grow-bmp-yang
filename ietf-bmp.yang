@@ -287,8 +287,9 @@ module ietf-bmp {
             units "seconds";
             default "0";
             description
-              "Initial delay before connecting to the monitoring
-               station.
+              "Delay before the initial TCP connection attempt to
+               the monitoring station. Subsequent connection retries
+               use the configured backoff.
                Useful for allowing BGP sessions to stabilize
                before starting BMP.";
           }
