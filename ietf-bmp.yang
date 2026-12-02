@@ -1176,7 +1176,9 @@ module ietf-bmp {
             "Container with actions for BMP operation.";
           action session-reset {
             description
-              "Resets the session for a station.";
+              "Closes the BMP TCP connection to the monitoring station.
+               Subsequent connection establishment follows the
+               configured active or passive connection mode.";
           }
           action session-counter-reset {
             description
