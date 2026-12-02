@@ -914,8 +914,9 @@ module ietf-bmp {
           config false;
           description
             "Operational statistics for the monitoring station.
-             Counters are reset after each successful
-             connection or reset.";
+             Counters are reset after each successful BMP connection
+             or invocation of the session-counter-reset action.
+             Resets to the counters update the discontinuity-time.";
           grouping bmp-af-stats-with-peers-grouping {
             description
               "Generic statistics for an address family that can be
