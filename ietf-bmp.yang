@@ -889,7 +889,9 @@ module ietf-bmp {
               "RFC7854:  BGP Monitoring Protocol,
                Section 4.8";
             leaf statistics-interval {
-              type uint32;
+              type uint32 {
+                range "1..max";
+              }
               units "seconds";
               mandatory true;
               description
