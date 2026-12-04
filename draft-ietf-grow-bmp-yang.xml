@@ -540,6 +540,7 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
     </section>
     <!-- End of Model description -->
     <section title="Implementation guidelines" anchor="implementation_guidelines">
+    <section title="Module organization">
       <t>To facilitate implementation, the specification is divided into two
             distinct parts. The core module (ietf-bmp) is designed to configure
             BMP without deep dependencies to other modules. This
@@ -549,19 +550,20 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
             enhances the data model's functionality but relies on the IETF TCP
             YANG modules. This module can be adopted by implementations that
             support the dependency.</t>
+    </section>
+    <section title="Insertion point and BGP instances">
       <t>BMP is a monitoring protocol and is not a routing protocol
-            <xref target="RFC7854"/>. A network instance <xref target="RFC8529"/>
-            provides an instance of control-plane and forwarding functions, and
-            <xref target="RFC8529"/> mounts the configuration of routing
-            protocols, such as OSPF, within it. The ietf-bmp module therefore
-            does not place BMP configuration under a network instance. A BMP
-            instance relates to a single BGP instance, and a router with
-            several BGP instances is expected to run one BMP instance per BGP
-            instance <xref target="RFC7854"/>. For that reason, the module
-            selects the network instances to monitor explicitly, under the
-            "network-instance-configuration" container used for Route
-            Monitoring.</t>
-      <t>An implementation could nevertheless place the BMP configuration
+      <xref target="RFC7854"/>. 
+        A BMP
+        instance relates to a single BGP instance, and a router with
+        several BGP instances is expected to run one BMP instance per BGP
+        instance. 
+         The ietf-bmp module defines a top-level "bmp" container,
+        and the examples assume a single BGP instance.
+        On devices supporting multiple BGP instances, the
+  association of BMP configuration with each BGP instance
+  is implementation-specific.</t>
+      <t>An implementation could also place the BMP configuration
             under a network-instance context. In that case, the enclosing
             network instance would identify the network instance to which the
             Route Monitoring configuration applies. The implementation could
@@ -574,6 +576,7 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
             network instance SHOULD be defined in a single place, and the
             implementation SHOULD NOT accept conflicting configurations for the
             same network instance in both places.</t>
+    </section>
     </section>
     <section title="YANG Modules" anchor="model-content">
       <section title="BMP YANG Module" anchor="ietf-bmp">
