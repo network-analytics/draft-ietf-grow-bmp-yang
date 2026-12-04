@@ -24,69 +24,69 @@ module: ietf-bmp
                     |     |  +--ro total-route-monitoring-messages-per-rib?   yang:counter64
                     |     |  +--ro address-families
                     |     |     +--ro address-family* [id]
-                    |     |        +--ro id                                                 identityref
-                    |     |        +--ro enabled?                                           boolean
-                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?    yang:counter64
-                    |     |        +--ro total-route-monitoring-withdraw-prefixes-per-af?   yang:counter64
+                    |     |        +--ro id                                                  identityref
+                    |     |        +--ro enabled?                                            boolean
+                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?     yang:counter64
+                    |     |        +--ro total-route-monitoring-withdrawn-prefixes-per-af?   yang:counter64
                     |     |        +--ro peers-stats
                     |     |           +--ro peer* [id]
-                    |     |              +--ro id                                            inet:ip-address
-                    |     |              +--ro enabled?                                      boolean
-                    |     |              +--ro total-route-mnt-updated-prefixes-per-peer?    yang:counter64
-                    |     |              +--ro total-route-mnt-withdraw-prefixes-per-peer?   yang:counter64
+                    |     |              +--ro id                                                    inet:ip-address
+                    |     |              +--ro enabled?                                              boolean
+                    |     |              +--ro total-route-monitoring-updated-prefixes-per-peer?     yang:counter64
+                    |     |              +--ro total-route-monitoring-withdrawn-prefixes-per-peer?   yang:counter64
                     |     +--ro adj-rib-in-post
                     |     |  +--ro enabled?                                   boolean
                     |     |  +--ro total-route-monitoring-messages-per-rib?   yang:counter64
                     |     |  +--ro address-families
                     |     |     +--ro address-family* [id]
-                    |     |        +--ro id                                                 identityref
-                    |     |        +--ro enabled?                                           boolean
-                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?    yang:counter64
-                    |     |        +--ro total-route-monitoring-withdraw-prefixes-per-af?   yang:counter64
+                    |     |        +--ro id                                                  identityref
+                    |     |        +--ro enabled?                                            boolean
+                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?     yang:counter64
+                    |     |        +--ro total-route-monitoring-withdrawn-prefixes-per-af?   yang:counter64
                     |     |        +--ro peers-stats
                     |     |           +--ro peer* [id]
-                    |     |              +--ro id                                            inet:ip-address
-                    |     |              +--ro enabled?                                      boolean
-                    |     |              +--ro total-route-mnt-updated-prefixes-per-peer?    yang:counter64
-                    |     |              +--ro total-route-mnt-withdraw-prefixes-per-peer?   yang:counter64
+                    |     |              +--ro id                                                    inet:ip-address
+                    |     |              +--ro enabled?                                              boolean
+                    |     |              +--ro total-route-monitoring-updated-prefixes-per-peer?     yang:counter64
+                    |     |              +--ro total-route-monitoring-withdrawn-prefixes-per-peer?   yang:counter64
                     |     +--ro local-rib
                     |     |  +--ro enabled?                                   boolean
                     |     |  +--ro total-route-monitoring-messages-per-rib?   yang:counter64
                     |     |  +--ro address-families
                     |     |     +--ro address-family* [id]
-                    |     |        +--ro id                                                 identityref
-                    |     |        +--ro enabled?                                           boolean
-                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?    yang:counter64
-                    |     |        +--ro total-route-monitoring-withdraw-prefixes-per-af?   yang:counter64
+                    |     |        +--ro id                                                  identityref
+                    |     |        +--ro enabled?                                            boolean
+                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?     yang:counter64
+                    |     |        +--ro total-route-monitoring-withdrawn-prefixes-per-af?   yang:counter64
                     |     +--ro adj-rib-out-pre
                     |     |  +--ro enabled?                                   boolean
                     |     |  +--ro total-route-monitoring-messages-per-rib?   yang:counter64
                     |     |  +--ro address-families
                     |     |     +--ro address-family* [id]
-                    |     |        +--ro id                                                 identityref
-                    |     |        +--ro enabled?                                           boolean
-                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?    yang:counter64
-                    |     |        +--ro total-route-monitoring-withdraw-prefixes-per-af?   yang:counter64
+                    |     |        +--ro id                                                  identityref
+                    |     |        +--ro enabled?                                            boolean
+                    |     |        +--ro total-route-monitoring-updated-prefixes-per-af?     yang:counter64
+                    |     |        +--ro total-route-monitoring-withdrawn-prefixes-per-af?   yang:counter64
                     |     |        +--ro peers-stats
                     |     |           +--ro peer* [id]
-                    |     |              +--ro id                                            inet:ip-address
-                    |     |              +--ro enabled?                                      boolean
-                    |     |              +--ro total-route-mnt-updated-prefixes-per-peer?    yang:counter64
-                    |     |              +--ro total-route-mnt-withdraw-prefixes-per-peer?   yang:counter64
+                    |     |              +--ro id                                                    inet:ip-address
+                    |     |              +--ro enabled?                                              boolean
+                    |     |              +--ro total-route-monitoring-updated-prefixes-per-peer?     yang:counter64
+                    |     |              +--ro total-route-monitoring-withdrawn-prefixes-per-peer?   yang:counter64
                     |     +--ro adj-rib-out-post
                     |        +--ro enabled?                                   boolean
                     |        +--ro total-route-monitoring-messages-per-rib?   yang:counter64
                     |        +--ro address-families
                     |           +--ro address-family* [id]
-                    |              +--ro id                                                 identityref
-                    |              +--ro enabled?                                           boolean
-                    |              +--ro total-route-monitoring-updated-prefixes-per-af?    yang:counter64
-                    |              +--ro total-route-monitoring-withdraw-prefixes-per-af?   yang:counter64
+                    |              +--ro id                                                  identityref
+                    |              +--ro enabled?                                            boolean
+                    |              +--ro total-route-monitoring-updated-prefixes-per-af?     yang:counter64
+                    |              +--ro total-route-monitoring-withdrawn-prefixes-per-af?   yang:counter64
                     |              +--ro peers-stats
                     |                 +--ro peer* [id]
-                    |                    +--ro id                                            inet:ip-address
-                    |                    +--ro enabled?                                      boolean
-                    |                    +--ro total-route-mnt-updated-prefixes-per-peer?    yang:counter64
-                    |                    +--ro total-route-mnt-withdraw-prefixes-per-peer?   yang:counter64
+                    |                    +--ro id                                                    inet:ip-address
+                    |                    +--ro enabled?                                              boolean
+                    |                    +--ro total-route-monitoring-updated-prefixes-per-peer?     yang:counter64
+                    |                    +--ro total-route-monitoring-withdrawn-prefixes-per-peer?   yang:counter64
                     +--ro route-mirroring-stats
                        +--ro total-route-mirroring-messages-per-ni?   yang:counter64

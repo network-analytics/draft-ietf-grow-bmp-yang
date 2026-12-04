@@ -962,12 +962,12 @@ module ietf-bmp {
                      currently enabled for the peer under this
                      network instance, address family, and RIB.";
                 }
-                leaf total-route-mnt-updated-prefixes-per-peer {
+                leaf total-route-monitoring-updated-prefixes-per-peer {
                   type yang:counter64;
                   description
                     "Number of prefixes updated for this peer.";
                 }
-                leaf total-route-mnt-withdraw-prefixes-per-peer {
+                leaf total-route-monitoring-withdrawn-prefixes-per-peer {
                   type yang:counter64;
                   description
                     "Number of prefixes withdrawn for this peer.";
@@ -992,7 +992,7 @@ module ietf-bmp {
                 "Number of prefixes updated for this address
                  family.";
             }
-            leaf total-route-monitoring-withdraw-prefixes-per-af {
+            leaf total-route-monitoring-withdrawn-prefixes-per-af {
               type yang:counter64;
               description
                 "Number of prefixes withdrawn for this address
