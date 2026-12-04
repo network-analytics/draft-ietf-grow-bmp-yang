@@ -99,9 +99,11 @@ module ietf-bmp {
      RFC 9293: Transmission Control Protocol (TCP) Specification.
      RFC 9069: Support for Local RIB in the BGP Monitoring
      Protocol (BMP).
-     RFC 9648: YANG Data Model for TCP.";
+     RFC 9648: YANG Data Model for TCP.
+     RFC 9736: The BGP Monitoring Protocol (BMP) Peer Up
+     Message Namespace.";
 
-  revision 2026-10-28 {
+  revision 2026-11-13 {
     description
       "initial version";
     reference
@@ -280,6 +282,61 @@ module ietf-bmp {
             description
               "Optional local port for the active connection.";
           }
+          leaf initial-delay {
+            type uint32;
+            units "seconds";
+            default "0";
+            description
+              "Delay before the initial TCP connection attempt to
+               the monitoring station. Subsequent connection retries
+               use the configured backoff.
+               Useful for allowing BGP sessions to stabilize
+               before starting BMP.";
+          }
+          container backoff {
+            description
+              "Configures the backoff strategy after a connection
+               retry";
+            reference
+              "RFC7854 Section 3.2";
+            choice backoff-options {
+              default "simple-exponential";
+              description
+                "Options for backoff strategies";
+              reference
+                "RFC7854 Section 3.2";
+              case simple-exponential {
+                description
+                  "Simple exponential backoff with limits.";
+                container simple-exponential {
+                  must 'initial-backoff <= maximum-backoff';
+                  description
+                    "Simple exponential backoff with limits.
+                     Starts with the initial backoff and doubles
+                     the backoff after every retry until reaching the
+                     maximum backoff.";
+                  leaf initial-backoff {
+                    type uint32 {
+                      range "1..max";
+                    }
+                    units "seconds";
+                    default "30";
+                    description
+                      "Initial backoff time";
+                  }
+                  leaf maximum-backoff {
+                    type uint32 {
+                      range "1..max";
+                    }
+                    units "seconds";
+                    default "720";
+                    description
+                      "Maximum backoff time";
+                  }
+                }
+              }
+            }
+          }
         }
       }
       case passive {
@@ -289,7 +346,15 @@ module ietf-bmp {
         container passive {
           description
             "Parameters for passively accepting
-             a connection from the monitoring station.";
+             a connection from the monitoring station.
+             An omitted network-instance defaults to the
+             global network instance.
+             An omitted station-port matches any port.
+
+             A passive connection MUST match at most one
+             monitoring-station entry. A configuration that could
+             cause an incoming connection to match more than one
+             monitoring-station entry MUST be rejected.";
           leaf network-instance {
             type leafref {
               path "/ni:network-instances/ni:network-instance/"
@@ -311,7 +376,7 @@ module ietf-bmp {
             description
               "Optional value identifying the origin port of the
                connection. If provided, it MUST match the receiving
-               connection.";
+               connection; if omitted, it matches any origin port.";
           }
           choice local-endpoint {
             mandatory true;
@@ -363,8 +428,8 @@ module ietf-bmp {
         description
           "Filter routes using a routing policy from the
            rt-pol module.
-           The policy should only contain accept/reject actions
-           and match prefix sets.";
+           Policies used for BMP filtering MUST contain only
+           accept or reject actions.";
         leaf-list export-policy {
           type leafref {
             path "/rt-pol:routing-policy/"
@@ -391,6 +456,12 @@ module ietf-bmp {
     description
       "Configuration containers for RIBs under the main
        BMP container.";
+    leaf enabled {
+      type boolean;
+      default "true";
+      description
+        "Enables route monitoring messages for this RIB.";
+    }
     container address-families {
       description
         "List of address families for route monitoring.";
@@ -414,16 +485,17 @@ module ietf-bmp {
         }
         container peers-configurations {
           description
-            "Each peer under this BGP instance can be configured by
-             at most one of the following containers.
+            "More than one of the following containers can match a
+             peer under this BGP instance.
              If the peer is not covered by any,
              then no BMP route monitoring message
              should include information from/to that peer.
-             If the peer is covered by more than one, then the
-             priority is:
+             If the peer is covered by more than one, the
+             implementation MUST use the configuration from the
+             highest-priority matching container, in this order:
              1. peer
              2. peer-groups
-             3. peer-type
+             3. peer-types
              4. peer-selectors
 
              New child containers or new bmp-peer-selectors
@@ -439,9 +511,9 @@ module ietf-bmp {
               description
                 "Peer identifier.";
               leaf id {
-                type string;
+                type inet:ip-address;
                 description
-                  "Identifier of the peer.";
+                  "Remote IP address of the BGP peer.";
               }
               leaf enabled {
                 type boolean;
@@ -546,25 +618,43 @@ module ietf-bmp {
          messages for the network instance.";
     }
     container adj-rib-in-pre {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-in pre-policy.";
+        "Configuration for the adj-rib-in pre-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-in-post {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-in post-policy";
+        "Configuration for the adj-rib-in post-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container local-rib {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the local-rib.";
+        "Configuration for the local-rib. The presence of this
+         container configures Route Monitoring for this RIB, enabled
+         by default. Actual reporting requires applicable address
+         families to be configured.";
       reference
         "RFC9069: Support for Local RIB in the BGP Monitoring
          Protocol (BMP), Section 3.";
+      leaf enabled {
+        type boolean;
+        default "true";
+        description
+          "Enables route monitoring messages for this RIB.";
+      }
       container address-families {
         description
           "List of address families to enable for local-rib.";
@@ -579,21 +669,36 @@ module ietf-bmp {
             description
               "Address family id to enable for local-rib";
           }
+          leaf enabled {
+            type boolean;
+            default "true";
+            description
+              "Enables route monitoring messages for this address
+               family.";
+          }
           uses route-monitoring-peer-grouping;
         }
       }
     }
     container adj-rib-out-pre {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-out pre-policy";
+        "Configuration for the adj-rib-out pre-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
          Protocol (BMP) , Section 3.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-out-post {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-out post-policy";
+        "Configuration for the adj-rib-out post-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
          Protocol (BMP) , Section 3.";
@@ -618,31 +723,30 @@ module ietf-bmp {
          For instance, all-ni to configure all network
          instances (serving as a default).
 
-         Network-instance can be at most configured by one of the
-         containers. If the network instance is not covered by any,
+         More than one of these containers can select the same
+         network instance. If the network instance is not covered by any,
          then no BMP route monitoring message should include that
          network instance. If more than one container matches
-         the network instance, the priority for selecting the
-         container to use for configuration is:
+         the network instance, the implementation MUST use the
+         configuration from the highest-priority matching container,
+         in this order:
 
          1. For any named network instance, the configuration
-            under the element listed with its name under the
-            network-instance container.
-         2. If the global-ni network-instance type exists,
-            it SHOULD  be used for the global-ni.
-            However, if the global-ni
-            has an explicit name, and it is configured, then
-            from the previous rule, the explicit network
-            instance name configuration SHOULD be used.
-         3. The configuration under network-instance-groups of type
-            non-global-ni if existing and not the global
-            network instance.
-         4. the configuration under network-instance-groups under the
-            element all-ni.
+            under the network-instances/network-instance list
+            entry with its name as the id.
+         2. If a network-instance-selector list entry with id
+            global-ni exists in network-instance-selectors, it MUST be
+            used for the global network instance, unless rule 1 applies.
+         3. The configuration under the network-instance-selector
+            list entry with id non-global-ni in
+            network-instance-selectors, if it exists and the network
+            instance is not the global network instance.
+         4. The configuration under the network-instance-selector
+            list entry with id all-ni in network-instance-selectors.
 
          If the implementation has a name for the global network
-         instance (e.g. 'main') it can be configure directly under
-         the network-instances container.
+         instance (e.g. 'main') it can be configure under the
+         network-instances/network-instance list entry.
 
          New identities under bmp-ni-types or augmentations of this
          container in the future SHOULD provide a clear way of
@@ -730,67 +834,72 @@ module ietf-bmp {
                  see leaf pmtud for reference.";
             }
           }
-          leaf initial-delay {
-            type uint32;
-            units "seconds";
-            default "0";
-            description
-              "Initial delay before connecting to the monitoring
-               station.
-               Useful for allowing BGP sessions to stabilize
-               before starting BMP.";
-          }
-          container backoff {
-            description
-              "Configures the backoff strategy after a connection
-               retry";
-            reference
-              "RFC7854 Section 3.2";
-            choice backoff-options {
-              description
-                "Options for backoff strategies";
-              reference
-                "RFC7854 Section 3.2";
-              case simple-exponential {
-                description
-                  "Simple exponential backoff with limits.";
-                container simple-exponential {
-                  description
-                    "Simple exponential backoff with limits.
-                     Starts with the initial backoff and doubles
-                     the backoff after every retry until reaching the
-                     maximum backoff.";
-                  leaf initial-backoff {
-                    type uint32;
-                    units "seconds";
-                    default "30";
-                    description
-                      "Initial backoff time";
-                  }
-                  leaf maximum-backoff {
-                    type uint32;
-                    units "seconds";
-                    default "720";
-                    description
-                      "Maximum backoff time";
-                  }
-                }
-              }
-            }
-          }
         }
         container bmp-data {
           description
             "Configuration of BMP data sent to the monitoring
              station.";
-          leaf initiation-message {
-            type string;
+          container initiation-information {
             description
-              "User-defined message to append to the
-               initiation message.";
+              "Configuration of Initiation Information TLVs sent
+               in Initiation messages. Multiple Type 0 String values
+               MAY be configured and their configured order MUST be
+               preserved. Type 1 sysDescr and Type 2 sysName values
+               are populated by the implementation as required by
+               RFC 7854 and RFC 9736.";
             reference
-              "RFC7854:  BGP Monitoring Protocol,
-               Section 4.3 and 4.4";
+              "RFC 9736: The BGP Monitoring Protocol (BMP)
+               Peer Up Message Namespace, Section 3.1.";
+            leaf-list string {
+              type string;
+              ordered-by user;
+              description
+                "Value of an Initiation Information TLV Type 0
+                 String.";
+            }
+          }
+          container peer-up-information {
+            description
+              "Configuration of Peer Up Information TLVs sent in
+               Peer Up messages to this monitoring station.
+               Configured Type 0 String and Type 4 Admin Label
+               values apply to Peer Up messages sent to this
+               monitoring station. Multiple values of each type MAY
+               be configured and their configured order MUST be
+               preserved. Assignment of Admin Labels to
+               individual BGP peers,
+               including how they are combined with the Admin Labels
+               configured for this monitoring station,
+               is implementation-specific, as described in RFC 8671,
+               and is not
+               modeled by this module.
+
+               Type 3 VRF/Table Name is not configured by this
+               container. It is populated by the implementation
+               from the applicable VRF or table context as specified
+               in RFC 9069.";
+            reference
+              "RFC 9736: The BGP Monitoring Protocol (BMP)
+               Peer Up Message Namespace, Section 3.3.
+               RFC 8671: Support for Adj-RIB-Out in the BGP
+               Monitoring Protocol (BMP), Section 6.3.1.
+               RFC 9069: Support for Local RIB in the BGP Monitoring
+               Protocol (BMP).";
+            leaf-list string {
+              type string;
+              ordered-by user;
+              description
+                "Value of a Peer Up Information TLV Type 0
+                 String.";
+            }
+            leaf-list admin-label {
+              type string;
+              ordered-by user;
+              description
+                "Value of a Peer Up Information TLV Type 4 Admin
+                 Label included in Peer Up messages sent to this
+                 monitoring station.";
+            }
           }
           container statistics-report {
             presence "Enable BMP statistics report.";
@@ -800,7 +909,9 @@ module ietf-bmp {
               "RFC7854:  BGP Monitoring Protocol,
                Section 4.8";
             leaf statistics-interval {
-              type uint32;
+              type uint32 {
+                range "1..max";
+              }
               units "seconds";
               mandatory true;
               description
@@ -825,8 +936,9 @@ module ietf-bmp {
           config false;
           description
             "Operational statistics for the monitoring station.
-             Counters are reset after each successful
-             connection or reset.";
+             Counters are reset after each successful BMP connection
+             or invocation of the session-counter-reset action.
+             Resets to the counters update the discontinuity-time.";
           grouping bmp-af-stats-with-peers-grouping {
             description
               "Generic statistics for an address family that can be
@@ -839,9 +951,9 @@ module ietf-bmp {
                 description
                   "List of peers";
                 leaf id {
-                  type string;
+                  type inet:ip-address;
                   description
-                    "Peer id";
+                    "Remote IP address of the BGP peer.";
                 }
                 leaf enabled {
                   type boolean;
@@ -850,13 +962,13 @@ module ietf-bmp {
                      currently enabled for the peer under this
                      network instance, address family, and RIB.";
                 }
-                leaf total-route-mnt-updated-prefixes-per-peer {
-                  type uint64;
+                leaf total-route-monitoring-updated-prefixes-per-peer {
+                  type yang:counter64;
                   description
                     "Number of prefixes updated for this peer.";
                 }
-                leaf total-route-mnt-withdraw-prefixes-per-peer {
-                  type uint64;
+                leaf total-route-monitoring-withdrawn-prefixes-per-peer {
+                  type yang:counter64;
                   description
                     "Number of prefixes withdrawn for this peer.";
                 }
@@ -875,13 +987,13 @@ module ietf-bmp {
                  within the RIB.";
             }
             leaf total-route-monitoring-updated-prefixes-per-af {
-              type uint64;
+              type yang:counter64;
               description
                 "Number of prefixes updated for this address
                  family.";
             }
-            leaf total-route-monitoring-withdraw-prefixes-per-af {
-              type uint64;
+            leaf total-route-monitoring-withdrawn-prefixes-per-af {
+              type yang:counter64;
               description
                 "Number of prefixes withdrawn for this address
                  family.";
@@ -893,17 +1005,18 @@ module ietf-bmp {
               "Generic statistics for a RIB with peers.";
             container address-families {
               description
-                "List of address families to list stats.";
+                "Address-family statistics for this Adj-RIB.";
               list address-family {
                 key "id";
                 description
-                  "Address family to enable for local-rib";
+                  "Statistics for this address family in this
+                   Adj-RIB.";
                 leaf id {
                   type identityref {
                     base afi-safi-type;
                   }
                   description
-                    "Address family ID for local-rib.";
+                    "Address family identifier.";
                 }
                 uses bmp-af-stats-grouping;
                 uses bmp-af-stats-with-peers-grouping;
@@ -920,10 +1033,10 @@ module ietf-bmp {
                 "Indicates if any Route Monitoring messages are
                  currently enabled for the RIB.";
             }
-            leaf total-route-mirroring-messages-per-rib {
-              type uint64;
+            leaf total-route-monitoring-messages-per-rib {
+              type yang:counter64;
               description
-                "Number of route-mirroring messages sent for
+                "Number of route-monitoring messages sent for
                  this RIB.";
             }
           }
@@ -947,69 +1060,71 @@ module ietf-bmp {
                established.";
           }
           leaf total-route-monitoring-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of route-monitoring messages sent.";
           }
           leaf total-statistics-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of statistics messages sent.";
           }
           leaf total-peer-down-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of peer-down messages sent.";
           }
           leaf total-peer-up-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of peer-up messages sent.";
           }
           leaf total-initiation-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of initiation messages sent";
           }
           leaf total-route-mirroring-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of route-mirroring messages sent.";
           }
           leaf total-termination-messages {
-            type uint64;
+            type yang:counter64;
             description
               "Number of termination messages sent.";
           }
-          container route-monitoring-stats {
+          container network-instances-stats {
             description
-              "Statistics of route monitoring messages disaggregated
-               by RIB and peers where applicable.";
-            container network-instances-stats {
+              "Statistics per network-instance.";
+            list network-instance {
+              key "network-instance-name";
               description
-                "Stats per network-instance";
-              list network-instance {
-                key "network-instance-name";
+                "Network instance stats list";
+              leaf network-instance-name {
+                type string;
                 description
-                  "Network instance stats list";
-                leaf network-instance-name {
-                  type leafref {
-                    path "/ni:network-instances/ni:network-instance/"
-                       + "ni:name";
-                  }
-                  description
-                    "Name of the network instance.";
-                }
+                  "Name of the network instance. If the network
+                   instance has a name that name MUST be used.
+                   Otherwise, the implementation MUST define and
+                   document a stable name that does not conflict
+                   with any other network instance name.";
+              }
+              container route-monitoring-stats {
+                description
+                  "Statistics of route monitoring messages
+                   disaggregated by RIB and peers where
+                   applicable.";
                 leaf enabled {
                   type boolean;
                   description
                     "Indicates if route monitoring messages are
                      currently enabled for the network instance.";
                 }
-                leaf total-route-mirroring-messages-per-ni {
-                  type uint64;
+                leaf total-route-monitoring-messages-per-ni {
+                  type yang:counter64;
                   description
-                    "Number of route-mirroring messages sent for
+                    "Number of route-monitoring messages sent for
                      this network instance.";
                 }
                 container ribs-stats {
@@ -1033,17 +1148,18 @@ module ietf-bmp {
                     uses bmp-rib-stats-grouping;
                     container address-families {
                       description
-                        "List of address families to for stats.";
+                        "Address-family statistics for local-rib.";
                       list address-family {
                         key "id";
                         description
-                          "Address family to enable for local-rib";
+                          "Statistics for this address family in
+                           local-rib.";
                         leaf id {
                           type identityref {
                             base afi-safi-type;
                           }
                           description
-                            "Address family ID for local-rib";
+                            "Address family identifier.";
                         }
                         uses bmp-af-stats-grouping;
                       }
@@ -1063,6 +1179,17 @@ module ietf-bmp {
                   }
                 }
               }
+              container route-mirroring-stats {
+                description
+                  "Statistics of route mirroring messages for
+                   this network instance.";
+                leaf total-route-mirroring-messages-per-ni {
+                  type yang:counter64;
+                  description
+                    "Number of route-mirroring messages sent for
+                     this network instance.";
+                }
+              }
             }
           }
         }
@@ -1071,7 +1198,9 @@ module ietf-bmp {
             "Container with actions for BMP operation.";
           action session-reset {
             description
-              "Resets the session for a station.";
+              "Closes the BMP TCP connection to the monitoring station.
+               Subsequent connection establishment follows the
+               configured active or passive connection mode.";
           }
           action session-counter-reset {
             description

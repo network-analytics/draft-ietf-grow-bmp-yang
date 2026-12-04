@@ -102,7 +102,9 @@
             supports the Loc-RIB extension defined in <xref
                 target="RFC9069"/>, allowing configuration and
             monitoring of BMP reporting for routes selected into the
-            local BGP speaker's Loc-RIB.
+            local BGP speaker's Loc-RIB.  Initiation Information TLVs
+            and Peer Up Information TLVs follow the separate namespaces
+            defined in <xref target="RFC9736"/>.
         </t>
     </section>
     <section title="Terminology" anchor="terminology">
@@ -115,7 +117,10 @@
       </t>
       <t>
            Routing Information Bases, peers, monitoring stations, and
-           initiation messages are defined in <xref target="RFC7854"/>.
+           initiation messages are defined in <xref target="RFC7854"/>
+           and the separate Initiation Information and Peer Up
+           Information TLV namespaces are defined in <xref
+           target="RFC9736"/>.
       </t>
     </section>
     <section title="Data Model Description" anchor="model_description">
@@ -194,6 +199,13 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_active_connection_option.xml)
             connection. If the monitoring station is connected through a
             network-instance instead of the global one, this one must also be
             specified.</t>
+          <t>A passive connection MUST match at most one
+            monitoring-station entry. A configuration that could cause an
+            incoming connection to match more than one monitoring station
+            entry MUST be rejected. 
+            An omitted monitoring station port is a wildcard for the
+            remote source port, so an omitted port overlaps with another
+            omitted port and with any specified port.</t>
           <t>An incoming connection not matching a valid entry MUST be ignored by
             the router.</t>
           <t><xref target="passive_connection_option"/> includes an example of
@@ -242,8 +254,8 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_tcp_example2.xml)
         <t>The ietf-bmp module also includes the following options to configure the connection to the BMP monitoring station:</t>
         <t>
           <ul spacing="compact">
-            <li>Initial-delay: a value in seconds that the monitored router must wait before starting the connection to the station. An operator can use this delay to let BGP converge before starting the BMP session.</li>
-            <li>Backoff time: Configuration of the backoff time strategy after failing to connect to the monitoring station. The module includes a basic exponential backoff with a default initial backoff of 30 seconds and a maximum of 720 seconds, as suggested in <xref target="RFC7854" section="3.2" sectionFormat="of"/>.</li>
+            <li>Initial-delay: a value in seconds that the monitored router must wait before starting an active connection to the station. An operator can use this delay to let BGP converge before starting the BMP session.</li>
+            <li>Backoff time: Configuration of the backoff time strategy after failing to connect to the monitoring station on an active connection. The module includes a basic exponential backoff with a default initial backoff of 30 seconds and a maximum of 720 seconds, as suggested in <xref target="RFC7854" section="3.2" sectionFormat="of"/>.</li>
           </ul>
         </t>
         <t>The example in <xref target="example_indelay"/> configures an initial-delay of 10, an initial-backoff of 50 seconds and 600 of maximum-backoff.</t>
@@ -258,7 +270,7 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_indelay.xml)
         </section>
       </section>
       <section title="BMP data" anchor="bmp_data_section">
-        <t>The bmp-data container defines the configuration parameters for the data that the monitored router sends to the monitoring station using BMP messages. See <xref target="RFC7854" section="4" sectionFormat="of"/>.
+        <t>The bmp-data container defines the configuration parameters for the data that the monitored router sends to the monitoring station using BMP messages. See <xref target="RFC7854" section="4" sectionFormat="of"/> and <xref target="RFC9736"/>.
             <xref target="tree_bmp_data"/> shows the structure of the bmp-data container.</t>
         <figure anchor="tree_bmp_data">
           <name>Structure of the bmp-data container</name>
@@ -266,10 +278,11 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_indelay.xml)
 INSERT_TEXT_FROM_FILE(trees/tree-bmp-data.txt)
 ]]></sourcecode>
         </figure>
-        <t>The ietf-bmp module defines options for the initiation message, the statistics report, the route mirroring, and the route monitoring. The first three have simple configuration options and are described next. Route monitoring is the most complex and is detailed in <xref target="route_monitoring"/>.</t>
+        <t>The ietf-bmp module defines options for Initiation Information TLVs, Peer Up Information TLVs, the statistics report, route mirroring, and route monitoring. The first four have simple configuration options and are described next. Route monitoring is the most complex and is detailed in <xref target="route_monitoring"/>.</t>
         <t>
           <ul spacing="compact">
-            <li>Initiation-message: Content for an information TLV type-0 for identification of the device. See <xref target="RFC7854" section="4.3" sectionFormat="bare"/> and <xref target="RFC7854" section="4.4" sectionFormat="of"/></li>
+            <li>Initiation-information: Ordered Type 0 String values for Initiation Information TLVs. Multiple values are allowed and their order is preserved. Type 1 sysDescr and Type 2 sysName values are populated by the implementation as required by <xref target="RFC7854"/> and <xref target="RFC9736" section="3.1" sectionFormat="of"/>.</li>
+            <li>Peer-up-information: Ordered Type 0 String and Type 4 Admin Label values for Peer Up Information TLVs. Configured values apply to Peer Up messages sent to that monitoring station. Per-peer Admin Label assignment is implementation-specific, as described in <xref target="RFC8671" section="6.3.1" sectionFormat="of"/>, and is not modeled by this module. Type 3 VRF/Table Name is not configured by this container. It is populated by the implementation from the applicable VRF or table context as specified in <xref target="RFC9069"/>. See <xref target="RFC9736" section="3.3" sectionFormat="of"/>.</li>
             <li>Statistics-interval: The statistics report is enabled by the presence of the statistics-report container. The statistics-interval is mandatory if the statistics-report container exists and defines the interval of the statistics report. See <xref target="RFC7854" section="4.8" sectionFormat="of"/>.</li>
             <li>Route-mirroring: Route Mirroring messages serve as an exact replica of the messages received by the device. See <xref target="RFC7854" section="6" sectionFormat="of"/>. Enabling route mirroring messages towards a particular BMP monitoring station only requires the presence of the container "route-mirroring" within the monitoring station container.</li>
           </ul>
@@ -277,7 +290,7 @@ INSERT_TEXT_FROM_FILE(trees/tree-bmp-data.txt)
         <t>An example of configuring the previous options is included in <xref target="example_init_msg"/></t>
         <t>
           <figure anchor="example_init_msg">
-            <name>Example of configuration of initiation-message and statistics report interval.</name>
+            <name>Example of configuration of Initiation and Peer Up Information and statistics report interval.</name>
             <sourcecode><![CDATA[
 INSERT_TEXT_FROM_FILE(clean_examples/figure_example_init_msg.xml)
            ]]></sourcecode>
@@ -343,14 +356,14 @@ INSERT_TEXT_FROM_FILE(trees/tree-route-monitoring.txt)
             <t>The ietf-bmp module currently defines three bmp-ni-types identities: "all-ni" which selects all network instances, "non-global-ni" which selects all network instances except the global one, and "global-ni", which configures the global network instance when the device does not offer an explicit name for it. The former can be used as a "default" configuration for simple cases.</t>
             <t>Network-instances are configured under the container "bmp-data/route-monitoring/network-instance-configuration/network-instances/network-instance".</t>
             <t>An empty configuration disables route monitoring messages for the selected network-instances. Operators can also use the "enabled" leaf to disable explicitly the routing messages for the network instance. </t>
-            <t>The route-monitoring data for a network instance can be configured by at most one element under the network-instance-configuration container.  There SHOULD  be clear rules for which element to apply to a network instance in case multiple elements can select it. The next part of the section provides rules and examples.</t>
+            <t>More than one element under the network-instance-configuration container can select the same network instance, but only the configuration from the highest-priority matching element applies. The next part of the section provides the precedence rules and examples.</t>
             <t>The rules for selecting which element configures a network instance are presented next. Each point is evaluated only if the previous points do not hold.</t>
             <t>
               <ul spacing="compact">
-                <li>If the name of the network instance is referenced in "network-instance-configuration/network-instances/network-instance", the network instance SHOULD be configured using this element.</li>
-                <li>If the selector 'global-ni' under the "network-instance-configuration/network-instance-selectors" exist, the global network instance SHOULD be configured using this element. Note that if a vendor has a name for the global network instance, the previous step (i.e, network instance name) will take priority over using the global-ni selector.</li>
-                <li>If the selector 'non-global-ni' under the "network-instance-configuration/network-instance-selectors" exist, any non-global network instance should be configured using its content.</li>
-                <li>Any Network Instance not referenced by any rule above SHOULD be configured using the all-ni if one exists. If it does not exist, then the network instance is not configured (and therefore no route monitoring messages from the network instance are sent to the monitoring station).</li>
+                <li>If the name of the network instance is referenced in "network-instance-configuration/network-instances/network-instance", the network instance MUST be configured using this element.</li>
+                <li>If the selector 'global-ni' under the "network-instance-configuration/network-instance-selectors" exists, the global network instance MUST be configured using this selector, unless the previous rule applies.</li>
+                <li>If the selector 'non-global-ni' under the "network-instance-configuration/network-instance-selectors" exists, any non-global network instance MUST be configured using its content.</li>
+                <li>Any network instance not referenced by any rule above MUST be configured using the all-ni selector if one exists. If it does not exist, then the network instance is not configured (and therefore no route monitoring messages from the network instance are sent to the monitoring station).</li>
               </ul>
             </t>
             <t>Any extension of the bmp-ni-types SHOULD provide explanations of how to deal with case in which multiple elements select the same network instance. </t>
@@ -384,12 +397,12 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_simple_gni_configuration.xml)
             </t>
           </section>
           <section title="RIB Type">
-            <t>Each RIB type is configured explicitly in the module through a container. The ietf-bmp module currently provides containers for adj-rib-out-pre, adj-rib-out-post, adj-rib-in-post, adj-rib-in-pre and local-rib. </t>
-            <t>An empty configuration or absence of a RIB-type container disables route-messages for it. Operators can also disable the route monitoring messages for each RIB explicitly by marking the "enabled" leaf as False. The next section provides an example of this, together with the address family configurations.</t>
+            <t>Each RIB type is configured explicitly in the module through a presence container. The ietf-bmp module currently provides containers for adj-rib-out-pre, adj-rib-out-post, adj-rib-in-post, adj-rib-in-pre and local-rib. </t>
+            <t>Absence of a RIB-type container disables Route Monitoring for that RIB. When configured, the RIB is enabled by default and can be explicitly disabled by setting its "enabled" leaf to false. Route Monitoring also requires the applicable address-family configuration and, for Adj-RIB-In and Adj-RIB-Out, the applicable peer configuration.</t>
           </section>
           <section title="Address families">
             <t>Address families are configured explicitly within each RIB type using a list. The key is of type `afi-safi-type` without any further constraint.</t>
-            <t>An empty configuration or absence of an address family disables route-messages for it. Operators can also disable the address-family route monitoring messages by marking the "enabled" leaf as False.</t>
+            <t>Absence of an address-family entry disables Route Monitoring for that address family. A configured address-family entry is enabled by default; operators can disable it explicitly by setting its "enabled" leaf to false.</t>
             <t>The next examples show different ways of configuring RIB-Types and Address families. As in the previous sections, the example masks further configurations of address families with "Configuration X" to focus on the covered parts.</t>
             <t>
               <figure anchor="example_rib_af_one">
@@ -404,7 +417,7 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_rib_af_one.xml)
               <ul spacing="compact">
                 <li>For the global network instance, adj-rib-in-pre and adj-rib-in-post RIBs are enabled. In each of them IPv4 and IPv6 address families are configured. The configuration can be the same or not, depending on the requirements of the operators. Any other RIB and address families are disabled.</li>
                 <li>Network instance "network-instance-one"  is disabled, meaning that route monitoring messages are disabled for that network instance.</li>
-                <li>Network instance "network-instance-two" has adj-rib-out-post enabled, but only address family ipv4-unicast is configured. The ipv6-unicast will not be configured for this instance.</li>
+                <li>Network instance "network-instance-two" has adj-rib-in-post enabled, but only address family ipv4-unicast is configured. The ipv6-unicast will not be configured for this instance.</li>
                 <li>For all other network instances, adj-rib-in-pre with IPv4 and IPv6 address families are configured, thanks to the configuration of all-ni</li>
               </ul>
             </t>
@@ -429,17 +442,18 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_rib_af_two.xml)
                 <li>One or more peers defined by a `bmp-peer-selectors` identity. The ietf-bmp module currently provides the `all-peers` identity, which selects all peers. For simple cases, this is the value that would normally be considered.</li>
               </ul>
             </t>
-            <t>Peers MUST be selected (configured) by at most a single instance of the peers list. For the included keys in the "ietf-bmp" model, the process to select which instance to use is as follows:</t>
+            <t>More than one peer configuration can match a peer, but the implementation MUST use only the configuration from the highest-priority matching entry. For the peer keys included in the "ietf-bmp" model, the selection order is as follows; each item is considered only if the previous items do not apply:</t>
             <t>
               <ul spacing="compact">
-                <li>If there is a peer address matching the peer, it SHOULD be configured using that instance.</li>
-                <li>If the peer matches a peergroup, it SHOULD be configured using the peer-group configuration.</li>
-                <li>If the peer is of any BGP type listed in the peer list, it SHOULD be configured using this instance.</li>
-                <li>If there is a peer instance identified with the `all-peers`, it SHOULD be configured using this instance.</li>
-                <li>Finally, if no instance covers the peer, route monitoring messages from this peer SHOULD NOT be transmitted to the monitoring station.</li>
+                <li>If there is a peer address matching the peer, it MUST be configured using that instance.</li>
+                <li>If the peer matches a peergroup, it MUST be configured using the peer-group configuration.</li>
+                <li>If the peer is of any BGP type listed in the peer list, it MUST be configured using this instance.</li>
+                <li>If there is a peer instance identified with the `all-peers`, it MUST be configured using this instance.</li>
+                <li>Finally, if no instance covers the peer, route monitoring messages from this peer MUST NOT be transmitted to the monitoring station.</li>
               </ul>
             </t>
-            <t>An empty configuration of a peer type disables route-messages for it. Operators can also disable the address-family route monitoring messages by marking the "enabled" leaf as False.</t>
+            <t>A configured individual peer, peer group, peer type, or peer selector is enabled by default. Operators can disable Route Monitoring messages for that peer or peer selection by setting its "enabled" leaf to false.</t>
+            <t>These peer selectors determine the contributors to Route Monitoring messages only. They do not define the peers for which Peer Up or Peer Down messages are generated; that remains governed by <xref target="RFC7854"/> and applicable extensions and implementation-specific behavior.</t>
             <t>Note that if an operator only wants the information of a few peers, it can enable them individually  using their id. If no other configuration exists, only the messages from those enabled peers will be transmitted to the monitoring station.</t>
             <t>Any additional peer-types identity created SHOULD describe how to unambiguously select a peer when there are conflicting options (multiple options covering the peer).</t>
             <t><xref target="full_examples_sec"/> provides examples of the peers configuration.</t>
@@ -448,7 +462,7 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_example_rib_af_two.xml)
             <t>The local RIB, and the peer containers within the rest of rib types, include a filter container. This container includes mechanisms to filter route-monitoring messages for the specific RIB.</t>
             <t>The policy-filter can include a routing policy that, if existing, is applied to the outgoing updates to the monitoring station, and would serve as a granular way of filtering the messages that the monitoring station receives. </t>
             <t>Note that the policy-filter contains an `accept-route` default export policy. An operator can change it to a reject-route, if required.</t>
-            <t>The policies created with the routing-policy can perform a large variety of actions on routes, and can filter them based on multiple characteristics. For the consistency of the data in the monitoring station, the routing policies actions MUST be restricted to accepting or rejecting routes. Furthermore, the conditions SHOULD only match prefix sets.</t>
+            <t>The policies created with the routing-policy can perform a large variety of actions on routes, and can filter them based on multiple characteristics. For the consistency of the data in the monitoring station, the routing policies actions MUST be restricted to accepting or rejecting routes.</t>
           </section>
           <section title="Full examples of Route monitoring configurations" anchor="full_examples_sec">
             <section title="Example one - simple configuration">
@@ -501,7 +515,8 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_full_example_four.xml)
       </section>
       <!-- End of BMP data-->
       <section title="Session stats" anchor="session_stats_section">
-        <t>The non-configurable container "session-stats" includes various metrics for the session with the monitoring station.
+          <t>The non-configurable container "session-stats" includes various metrics for the session with the monitoring station. 
+          In "network-instances-stats", names exposed by network instances are used. For the global network instance, or any other network instance without an exposed name, the implementation MUST define and document a stable name that does not conflict with other network instance names.
             <xref target="tree_session_stats"/> shows the structure of the session-stats container.</t>
         <figure anchor="tree_session_stats">
           <name>Structure of the session-stats container</name>
@@ -525,6 +540,7 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
     </section>
     <!-- End of Model description -->
     <section title="Implementation guidelines" anchor="implementation_guidelines">
+    <section title="Module organization">
       <t>To facilitate implementation, the specification is divided into two
             distinct parts. The core module (ietf-bmp) is designed to configure
             BMP without deep dependencies to other modules. This
@@ -534,19 +550,20 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
             enhances the data model's functionality but relies on the IETF TCP
             YANG modules. This module can be adopted by implementations that
             support the dependency.</t>
+    </section>
+    <section title="Insertion point and BGP instances">
       <t>BMP is a monitoring protocol and is not a routing protocol
-            <xref target="RFC7854"/>. A network instance <xref target="RFC8529"/>
-            provides an instance of control-plane and forwarding functions, and
-            <xref target="RFC8529"/> mounts the configuration of routing
-            protocols, such as OSPF, within it. The ietf-bmp module therefore
-            does not place BMP configuration under a network instance. A BMP
-            instance relates to a single BGP instance, and a router with
-            several BGP instances is expected to run one BMP instance per BGP
-            instance <xref target="RFC7854"/>. For that reason, the module
-            selects the network instances to monitor explicitly, under the
-            "network-instance-configuration" container used for Route
-            Monitoring.</t>
-      <t>An implementation could nevertheless place the BMP configuration
+      <xref target="RFC7854"/>. 
+        A BMP
+        instance relates to a single BGP instance, and a router with
+        several BGP instances is expected to run one BMP instance per BGP
+        instance. 
+         The ietf-bmp module defines a top-level "bmp" container,
+        and the examples assume a single BGP instance.
+        On devices supporting multiple BGP instances, the
+  association of BMP configuration with each BGP instance
+  is implementation-specific.</t>
+      <t>An implementation could also place the BMP configuration
             under a network-instance context. In that case, the enclosing
             network instance would identify the network instance to which the
             Route Monitoring configuration applies. The implementation could
@@ -560,6 +577,7 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
             implementation SHOULD NOT accept conflicting configurations for the
             same network instance in both places.</t>
     </section>
+    </section>
     <section title="YANG Modules" anchor="model-content">
       <section title="BMP YANG Module" anchor="ietf-bmp">
         <t>The ietf-bmp module imports ietf-yang-types and ietf-inet-types from
@@ -570,11 +588,12 @@ INSERT_TEXT_FROM_FILE(trees/tree-actions.txt)
             specifications in <xref target="RFC4271"/>, <xref target="RFC4760"/>,
             and <xref target="RFC5065"/>, on the BMP specifications in
             <xref target="RFC7854"/>, <xref target="RFC8671"/>, and
-            <xref target="RFC9069"/>, and, for the TCP options, on
+            <xref target="RFC9069"/>, as updated by <xref target="RFC9736"/>,
+            and, for the TCP options, on
             <xref target="RFC9293"/> and <xref target="RFC9648"/>.</t>
         <figure>
           <sourcecode><![CDATA[
-<CODE BEGINS> file "ietf-bmp@2026-10-28.yang"
+<CODE BEGINS> file "ietf-bmp@2026-11-13.yang"
 INSERT_TEXT_FROM_FILE(ietf-bmp.yang)
 <CODE ENDS>
               ]]></sourcecode>
@@ -758,6 +777,7 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8792.xml"/>
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9067.xml"/>
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9069.xml"/>
+      <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9736.xml"/>
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9293.xml"/>
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8177.xml"/>
       <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9643.xml"/>
