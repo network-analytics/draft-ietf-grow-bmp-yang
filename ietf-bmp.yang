@@ -618,22 +618,34 @@ module ietf-bmp {
          messages for the network instance.";
     }
     container adj-rib-in-pre {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-in pre-policy.";
+        "Configuration for the adj-rib-in pre-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-in-post {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-in post-policy";
+        "Configuration for the adj-rib-in post-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container local-rib {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the local-rib.";
+        "Configuration for the local-rib. The presence of this
+         container configures Route Monitoring for this RIB, enabled
+         by default. Actual reporting requires applicable address
+         families to be configured.";
       reference
         "RFC9069: Support for Local RIB in the BGP Monitoring
          Protocol (BMP), Section 3.";
@@ -669,16 +681,24 @@ module ietf-bmp {
       }
     }
     container adj-rib-out-pre {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-out pre-policy";
+        "Configuration for the adj-rib-out pre-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
          Protocol (BMP) , Section 3.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-out-post {
+      presence "Configure Route Monitoring for this RIB.";
       description
-        "Configuration for the adj-rib-out post-policy";
+        "Configuration for the adj-rib-out post-policy. The presence
+         of this container configures Route Monitoring for this RIB,
+         enabled by default. Actual reporting requires applicable
+         address families and peers to be configured.";
       reference
         "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
          Protocol (BMP) , Section 3.";
