@@ -124,7 +124,7 @@ module ietf-bmp {
     description
       "Base identity type for AFI,SAFI tuples for BGP-4";
     reference
-      "RFC4760: Multiprotocol Extensions for BGP-4.";
+      "RFC 4760: Multiprotocol Extensions for BGP-4.";
   }
 
   identity ipv4-unicast {
@@ -132,7 +132,7 @@ module ietf-bmp {
     description
       "IPv4 unicast (AFI,SAFI = 1,1)";
     reference
-      "RFC4760: Multiprotocol Extensions for BGP-4.";
+      "RFC 4760: Multiprotocol Extensions for BGP-4.";
   }
 
   identity ipv6-unicast {
@@ -140,7 +140,7 @@ module ietf-bmp {
     description
       "IPv6 unicast (AFI,SAFI = 2,1)";
     reference
-      "RFC4760: Multiprotocol Extensions for BGP-4.";
+      "RFC 4760: Multiprotocol Extensions for BGP-4.";
   }
 
   /* End of temporal objects */
@@ -210,7 +210,7 @@ module ietf-bmp {
       "Labels a peer or peer group as explicitly internal,
        external, or the related confederation type.";
     reference
-      "RFC 4271: A Border Gateway Protocol 4 (BGP-4), Sec 1.1.
+      "RFC 4271: A Border Gateway Protocol 4 (BGP-4), Section 1.1.
        RFC 5065: Autonomous System Confederations for BGP.";
   }
 
@@ -298,13 +298,13 @@ module ietf-bmp {
               "Configures the backoff strategy after a connection
                retry";
             reference
-              "RFC7854 Section 3.2";
+              "RFC 7854: BGP Monitoring Protocol (BMP), Section 3.2.";
             choice backoff-options {
               default "simple-exponential";
               description
                 "Options for backoff strategies";
               reference
-                "RFC7854 Section 3.2";
+                "RFC 7854: BGP Monitoring Protocol (BMP), Section 3.2.";
               case simple-exponential {
                 description
                   "Simple exponential backoff with limits.";
@@ -625,7 +625,7 @@ module ietf-bmp {
          enabled by default. Actual reporting requires applicable
          address families and peers to be configured.";
       reference
-        "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
+        "RFC 7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-in-post {
@@ -636,7 +636,7 @@ module ietf-bmp {
          enabled by default. Actual reporting requires applicable
          address families and peers to be configured.";
       reference
-        "RFC7854: BGP Monitoring Protocol (BMP), Section 2.";
+        "RFC 7854: BGP Monitoring Protocol (BMP), Section 2.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container local-rib {
@@ -647,7 +647,7 @@ module ietf-bmp {
          by default. Actual reporting requires applicable address
          families to be configured.";
       reference
-        "RFC9069: Support for Local RIB in the BGP Monitoring
+        "RFC 9069: Support for Local RIB in the BGP Monitoring
          Protocol (BMP), Section 3.";
       leaf enabled {
         type boolean;
@@ -688,8 +688,8 @@ module ietf-bmp {
          enabled by default. Actual reporting requires applicable
          address families and peers to be configured.";
       reference
-        "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
-         Protocol (BMP) , Section 3.";
+        "RFC 8671: Support for Adj-RIB-Out in the BGP Monitoring
+         Protocol (BMP), Section 3.";
       uses bmp-peer-ribs-filter-grouping;
     }
     container adj-rib-out-post {
@@ -700,8 +700,8 @@ module ietf-bmp {
          enabled by default. Actual reporting requires applicable
          address families and peers to be configured.";
       reference
-        "RFC8671: Support for Adj-RIB-Out in the BGP Monitoring
-         Protocol (BMP) , Section 3.";
+        "RFC 8671: Support for Adj-RIB-Out in the BGP Monitoring
+         Protocol (BMP), Section 3.";
       uses bmp-peer-ribs-filter-grouping;
     }
   }
@@ -710,7 +710,7 @@ module ietf-bmp {
     description
       "Configuration of route monitoring sources.";
     reference
-      "RFC7854:  BGP Monitoring Protocol, Section 5.";
+      "RFC 7854: BGP Monitoring Protocol (BMP), Section 5.";
     container network-instance-configuration {
       description
         "This container offers options for configuring BMP
@@ -905,8 +905,7 @@ module ietf-bmp {
             description
               "Configuration for periodic statistics reports.";
             reference
-              "RFC7854:  BGP Monitoring Protocol,
-               Section 4.8";
+              "RFC 7854: BGP Monitoring Protocol (BMP), Section 4.8.";
             leaf statistics-interval {
               type uint32 {
                 range "1..max";
