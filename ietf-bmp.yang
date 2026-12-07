@@ -829,9 +829,8 @@ module ietf-bmp {
                 "Enables path MTU discovery for the TCP sessions
                  (true) or disables it (false).";
               reference
-                "RFC 9293: Transmission Control Protocol (TCP).
-                 RFC 9648: YANG Data Model for TCP,
-                 see leaf pmtud for reference.";
+                "RFC 9293: Transmission Control Protocol (TCP),
+                 Section 3.7.2.";
             }
           }
         }
