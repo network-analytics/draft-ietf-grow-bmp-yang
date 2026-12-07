@@ -96,7 +96,7 @@ module ietf-bmp {
      RFC 8671: Support for Adj-RIB-Out in the BGP Monitoring
      Protocol (BMP).
      RFC 7854: BGP Monitoring Protocol (BMP).
-     RFC 9293: Transmission Control Protocol (TCP) Specification.
+     RFC 9293: Transmission Control Protocol (TCP).
      RFC 9069: Support for Local RIB in the BGP Monitoring
      Protocol (BMP).
      RFC 9648: YANG Data Model for TCP.
