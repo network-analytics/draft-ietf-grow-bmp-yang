@@ -489,9 +489,9 @@ module ietf-bmp {
           description
             "More than one of the following containers can match a
              peer under this BGP instance.
-             If the peer is not covered by any,
-             then no BMP route monitoring message
-             should include information from/to that peer.
+             If no configuration entry matches a peer, the
+             implementation MUST NOT send Route Monitoring
+             messages for that peer to this monitoring station.
              If the peer is covered by more than one, the
              implementation MUST use the configuration from the
              highest-priority matching container, in this order:
@@ -726,9 +726,10 @@ module ietf-bmp {
          instances (serving as a default).
 
          More than one of these containers can select the same
-         network instance. If the network instance is not covered by any,
-         then no BMP route monitoring message should include that
-         network instance. If more than one container matches
+         network instance. If no configuration entry matches a network
+         instance, the implementation MUST NOT send Route Monitoring
+         messages for that network instance to this monitoring
+         station. If more than one container matches
          the network instance, the implementation MUST use the
          configuration from the highest-priority matching container,
          in this order:
