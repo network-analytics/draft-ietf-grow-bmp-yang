@@ -173,7 +173,7 @@ module ietf-bmp {
   identity global-ni {
     base bmp-ni-types;
     description
-      "Identity for Selecting the global or main network instance";
+      "Identity for selecting the global or main network instance";
   }
 
   identity non-global-ni {
@@ -747,7 +747,7 @@ module ietf-bmp {
             list entry with id all-ni in network-instance-selectors.
 
          If the implementation has a name for the global network
-         instance (e.g. 'main') it can be configure under the
+         instance (e.g. 'main') it can be configured under the
          network-instances/network-instance list entry.
 
          New identities under bmp-ni-types or augmentations of this
