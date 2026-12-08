@@ -849,7 +849,8 @@ module ietf-bmp {
                are populated by the implementation as required by
                RFC 7854 and RFC 9736.";
             reference
-              "RFC 9736: The BGP Monitoring Protocol (BMP)
+              "RFC 7854: BGP Monitoring Protocol (BMP), Sections 4.3
+               and 4.4. RFC 9736: The BGP Monitoring Protocol (BMP)
                Peer Up Message Namespace, Section 3.1.";
             leaf-list string {
               type string;
@@ -930,6 +931,9 @@ module ietf-bmp {
             description
               "Configuration for route mirroring to the
                monitoring station.";
+            reference
+              "RFC 7854: BGP Monitoring Protocol (BMP), Sections 4.7
+               and 6.";
           }
         }
         container session-stats {
