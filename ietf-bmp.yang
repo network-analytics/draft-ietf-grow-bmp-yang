@@ -411,7 +411,9 @@ module ietf-bmp {
       description
         "DSCP value for marking traffic to the monitoring station.";
       reference
-        "RFC 9911: Common YANG Data Types";
+        "RFC 9911: Common YANG Data Types.
+         RFC 2474: Definition of the Differentiated Services Field
+         (DS Field) in the IPv4 and IPv6 Headers.";
     }
   }
 
