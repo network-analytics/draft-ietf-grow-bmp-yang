@@ -21,8 +21,8 @@ module ietf-bmp {
   import ietf-routing-policy {
     prefix rt-pol;
     description
-      "This module is only needed if the feature
-       bmp-filter-based-on-route-policy is set";
+      "Supplies definitions used by the optional
+       bmp-filter-based-on-route-policy feature.";
     reference
       "RFC 9067: A YANG Data Model for Routing Policy";
   }
