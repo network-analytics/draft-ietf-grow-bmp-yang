@@ -1103,10 +1103,10 @@ module ietf-bmp {
             description
               "Statistics per network-instance.";
             list network-instance {
-              key "network-instance-name";
+              key "name";
               description
                 "Network instance stats list";
-              leaf network-instance-name {
+              leaf name {
                 type string;
                 description
                   "Name of the network instance. If the network
