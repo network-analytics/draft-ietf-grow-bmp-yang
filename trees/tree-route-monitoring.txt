@@ -9,23 +9,28 @@ module: ietf-bmp
                     |  +--rw network-instance* [id]
                     |     +--rw id                  -> /ni:network-instances/network-instance/name
                     |     +--rw enabled?            boolean
-                    |     +--rw adj-rib-in-pre
+                    |     +--rw adj-rib-in-pre!
+                    |     |  +--rw enabled?            boolean
                     |     |  +--rw address-families
                     |     |     +--rw address-family* [id]
                     |     |           ...
-                    |     +--rw adj-rib-in-post
+                    |     +--rw adj-rib-in-post!
+                    |     |  +--rw enabled?            boolean
                     |     |  +--rw address-families
                     |     |     +--rw address-family* [id]
                     |     |           ...
-                    |     +--rw local-rib
+                    |     +--rw local-rib!
+                    |     |  +--rw enabled?            boolean
                     |     |  +--rw address-families
                     |     |     +--rw address-family* [id]
                     |     |           ...
-                    |     +--rw adj-rib-out-pre
+                    |     +--rw adj-rib-out-pre!
+                    |     |  +--rw enabled?            boolean
                     |     |  +--rw address-families
                     |     |     +--rw address-family* [id]
                     |     |           ...
-                    |     +--rw adj-rib-out-post
+                    |     +--rw adj-rib-out-post!
+                    |        +--rw enabled?            boolean
                     |        +--rw address-families
                     |           +--rw address-family* [id]
                     |                 ...
@@ -33,23 +38,28 @@ module: ietf-bmp
                        +--rw network-instance-selector* [id]
                           +--rw id                  identityref
                           +--rw enabled?            boolean
-                          +--rw adj-rib-in-pre
+                          +--rw adj-rib-in-pre!
+                          |  +--rw enabled?            boolean
                           |  +--rw address-families
                           |     +--rw address-family* [id]
                           |           ...
-                          +--rw adj-rib-in-post
+                          +--rw adj-rib-in-post!
+                          |  +--rw enabled?            boolean
                           |  +--rw address-families
                           |     +--rw address-family* [id]
                           |           ...
-                          +--rw local-rib
+                          +--rw local-rib!
+                          |  +--rw enabled?            boolean
                           |  +--rw address-families
                           |     +--rw address-family* [id]
                           |           ...
-                          +--rw adj-rib-out-pre
+                          +--rw adj-rib-out-pre!
+                          |  +--rw enabled?            boolean
                           |  +--rw address-families
                           |     +--rw address-family* [id]
                           |           ...
-                          +--rw adj-rib-out-post
+                          +--rw adj-rib-out-post!
+                             +--rw enabled?            boolean
                              +--rw address-families
                                 +--rw address-family* [id]
                                       ...

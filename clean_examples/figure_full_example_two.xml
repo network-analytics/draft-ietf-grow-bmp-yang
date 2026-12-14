@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+<!-- XML fragment 1: routing-policy configuration -->
 <routing-policy xmlns="urn:ietf:params:xml:ns:yang:ietf-routing-policy">
 <policy-definitions>
   <policy-definition>
@@ -7,6 +7,7 @@
   </policy-definition>
 </policy-definitions>
 </routing-policy>
+<!-- XML fragment 2: BMP configuration -->
 <bmp xmlns="urn:ietf:params:xml:ns:yang:ietf-bmp">
 <monitoring-stations>
   <monitoring-station>
