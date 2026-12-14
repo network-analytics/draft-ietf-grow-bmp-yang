@@ -477,7 +477,7 @@ INSERT_TEXT_FROM_FILE(clean_examples/figure_full_example_one.xml)
               </t>
             </section>
             <section title="Example two - policy list example">
-              <t>In the example in <xref target="full_example_two"/>, the global network instance enables the adj-rib-in-pre. In this RIB, the IPv4 unicast address family is configured for all external peers. The example assumes peer 198.51.100.1 is external, but its BGP configuration is not shown in the snippet.  Peer 198.51.100.1, however, has a specific configuration: it announces everything but prefixes matching the test_policy list. Note that there is a default accept-route default policy in the model.</t>
+              <t>In the example in <xref target="full_example_two"/>, the global network instance enables the adj-rib-in-pre. In this RIB, IPv6 unicast is configured for all peers and IPv4 unicast is configured for all external peers. The example assumes peer 198.51.100.1 is external, but its BGP configuration is not shown in the snippet. Peer 198.51.100.1, however, has a specific configuration: it announces everything but prefixes matching the test_policy list. Note that there is a default accept-route default policy in the model.</t>
               <t>
                 <figure anchor="full_example_two">
                   <name>Configuring address families differently for the global network instance</name>
@@ -661,7 +661,7 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
             considered sensitive or vulnerable in some network environments. It
             is thus important to control read access (e.g., via get,
                 get-config, or notification) to these data nodes. 
-            There are no particularly sensitive readable data nodes.
+            The <tt>connection</tt> subtree exposes monitoring station addresses and connectivity information. The <tt>bmp-data/route-monitoring</tt> subtree exposes configured network instances, BGP peers, peer groups, and routing policy references. The <tt>session-stats/network-instances-stats</tt> subtree exposes monitored network instances, peer identifiers, and activity counters. Unauthorized access to this information could reveal network topology and monitoring arrangements.
         </t>
         <t>
             Some of the RPC or action operations in this YANG module may be
@@ -712,7 +712,7 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
             considered sensitive or vulnerable in some network environments. It
             is thus important to control read access (e.g., via get,
                 get-config, or notification) to these data nodes. 
-            There are no particularly sensitive readable data nodes.
+            The <tt>secure-session</tt> container and the <tt>ao-keychain</tt> and <tt>md5-keychain</tt> leaves expose the configured authentication mechanism and references to the key chains used for BMP connections. Although these leaves do not expose authentication keys, this information may reveal details of the authentication configuration.
         </t>
          <t>
              This YANG module uses groupings from other YANG modules that

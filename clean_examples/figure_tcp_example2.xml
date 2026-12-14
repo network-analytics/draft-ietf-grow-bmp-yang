@@ -1,3 +1,4 @@
+<!-- XML fragment 1: key-chain configuration -->
   <key-chains xmlns="urn:ietf:params:xml:ns:yang:ietf-key-chain">
     <key-chain>
       <name>bmp-key-chain</name>
@@ -49,6 +50,7 @@
       </key>
     </key-chain>
   </key-chains>
+  <!-- XML fragment 2: BMP configuration -->
   <bmp xmlns="urn:ietf:params:xml:ns:yang:ietf-bmp">
     <monitoring-stations>
       <monitoring-station>

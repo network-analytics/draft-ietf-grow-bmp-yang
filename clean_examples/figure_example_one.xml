@@ -15,7 +15,7 @@
           <network-instance-configuration>
             <network-instance-selectors>
               <network-instance-selector>
-                <id>all-ni</id>
+                <id>global-ni</id>
                 <adj-rib-in-pre>
                   <address-families>
                     <address-family>
