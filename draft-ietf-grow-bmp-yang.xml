@@ -603,6 +603,79 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
         which appear in version 8.</t>
         </section>
     </section>
+    <section title="Operational Considerations" anchor="operational-considerations">
+      <t>This section summarizes operational and management aspects of
+        deploying the ietf-bmp and ietf-bmp-tcp-dependencies YANG modules,
+        following <xref target="RFC5706"/> and
+        <xref target="I-D.ietf-opsawg-rfc5706bis"/>.</t>
+      <section title="Deployment and Export Resource Scaling" anchor="ops-resource-scaling">
+        <t>Turning on several RIB views (adj-rib-in-pre, adj-rib-in-post,
+          local-rib, adj-rib-out-pre, and adj-rib-out-post),
+          route-mirroring, or multiple monitoring-station entries across
+          full-table BGP peers multiplies control-plane CPU, memory, and
+          outbound export bandwidth on the monitored router. In particular,
+          route-mirroring duplicates raw BGP messages verbatim and can add
+          heavy load during BGP churn. Operators SHOULD scope exports
+          explicitly through network-instance-configuration,
+          address-families, peers-configurations, and filters/policy-filter
+          (when the bmp-filter-based-on-route-policy feature is supported)
+          rather than exporting unfiltered RIBs indiscriminately. When
+          statistics-report is present, statistics-interval SHOULD be set
+          conservatively so periodic reports do not compete with routing
+          updates, and dscp under connection MAY be configured to keep BMP
+          traffic out of high-priority control-plane queues.</t>
+      </section>
+      <section title="Session Lifecycle, Reconnect Control, and BGP Isolation" anchor="ops-session-lifecycle">
+        <t>Whether a monitoring-station uses an active or passive
+          connection (<xref target="ip_connectivity"/>), router reloads and
+          collector restarts can trigger synchronized full-table dump
+          storms across many monitored routers. Tuning initial-delay lets
+          BGP sessions converge before BMP export begins, while configuring
+          backoff/simple-exponential (initial-backoff and maximum-backoff)
+          prevents tight reconnect loops against an unreachable or
+          overloaded station. Per <xref target="RFC7854"/>, BMP monitoring
+          is subordinate to BGP operation: collector slowdowns, TCP
+          congestion, or repeated disconnects MUST NOT destabilize live BGP
+          peering. Where ietf-bmp-tcp-dependencies is supported
+          (<xref target="tcp_options"/>), configuring keepalives detects
+          half-open TCP connections promptly, and TCP-AO deployment
+          guidance is covered in <xref target="I-D.ietf-grow-bmp-tcp-ao"/>.
+          The session-reset action (<xref target="actions_section"/>)
+          triggers a full RIB re-synchronization and SHOULD be invoked with
+          care on routers carrying large tables.</t>
+      </section>
+      <section title="Multi-Instance Scoping and Configuration Verification" anchor="ops-multi-instance">
+        <t>Because ietf-bmp sits at /bmp rather than under
+          ietf-network-instance (<xref target="implementation_guidelines"/>),
+          operators need to verify two separate network-instance scopes:
+          the transport network-instance in connection (active or passive,
+          defaulting to the global instance) and the monitored routing
+          instances under bmp-data/route-monitoring/network-instance-configuration.
+          Combining named network-instances with network-instance-selectors
+          (global-ni, non-global-ni, all-ni), or mixing peer entries under
+          peers-configurations, follows the precedence order in
+          <xref target="route_monitoring"/>. Configuration changes SHOULD
+          be rolled out in stages, checking the read-only enabled leaves
+          under session-stats/route-monitoring-stats/network-instances-stats
+          to confirm active feeds before widening scope.</t>
+      </section>
+      <section title="Fault Detection and Troubleshooting" anchor="ops-troubleshooting">
+        <t>The read-only session-stats container
+          (<xref target="session_stats_section"/>) separates router-side
+          configuration or transport failures from downstream collector
+          loss. Checking established-session together with
+          total-initiation-messages and total-termination-messages verifies
+          transport state, while comparing total-route-monitoring-messages,
+          total-peer-up-messages, total-peer-down-messages, and per-AF or
+          per-peer counters (total-route-monitoring-updated-prefixes-per-af
+          and total-route-mnt-updated-prefixes-per-peer) against collector
+          ingest counts isolates local filtering or export gaps. Because
+          session-stats counters reset after each successful connection or
+          a session-counter-reset action, monitoring tools SHOULD correlate
+          counter reads with discontinuity-time so a recent reset is not
+          mistaken for routing silence.</t>
+      </section>
+    </section>
     <section title="Security Considerations" anchor="security-considerations">
     <section title="Security Considerations for ietf-bmp module" anchor="security-considerations-main">
         <t>This section is modeled after the template described in Section
@@ -765,6 +838,7 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
     </references>
     <references title="Informative References">
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.4252.xml"/>
+    <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.5706.xml"/>
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.6241.xml"/>
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8040.xml"/>
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.8340.xml"/>
@@ -772,6 +846,7 @@ INSERT_TEXT_FROM_FILE(ietf-bmp-tcp-dependencies.yang)
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9846.xml"/>
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml/reference.RFC.9907.xml"/>
     <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-grow-bmp-tcp-ao.xml"/>
+    <xi:include href="https://bib.ietf.org/public/rfc/bibxml3/reference.I-D.ietf-opsawg-rfc5706bis.xml"/>
     </references>
     <!--
         -->
